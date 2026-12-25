@@ -1,12 +1,22 @@
-const PRIMARY_REPO = process.env.GITHUB_REPO || 'Sm-bello/PHI-LAB';
-const FALLBACK_REPO = process.env.FALLBACK_GITHUB_REPO || 'penelopei/PHI-LAB';
+const CANDIDATE_REPOS = Array.from(
+  new Set(
+    [
+      process.env.GITHUB_REPO,
+      'PHI-Lab-Aerospace/PHI-LAB',
+      'PHI-Lab-Aerospace/penelope-inc',
+      'Sm-bello/PHI-LAB',
+      process.env.FALLBACK_GITHUB_REPO,
+      'penelopei/PHI-LAB',
+    ].filter(Boolean)
+  )
+);
 
-function githubHeaders(accept = 'application/vnd.github+json') {
+function githubHeaders(accept = 'application/vnd.github+json', includeAuth = true) {
   const headers = {
     'User-Agent': 'PHI-Lab-Website/1.0',
     Accept: accept,
   };
-  if (process.env.GITHUB_TOKEN) {
+  if (includeAuth && process.env.GITHUB_TOKEN) {
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   }
   return headers;
@@ -54,10 +64,16 @@ function classifyAssets(rawAssets = []) {
   return out;
 }
 
+async function fetchGitHubJson(url) {
+  let res = await fetch(url, { headers: githubHeaders() });
+  if (!res.ok && process.env.GITHUB_TOKEN && (res.status === 401 || res.status === 403 || res.status === 404)) {
+    res = await fetch(url, { headers: githubHeaders('application/vnd.github+json', false) });
+  }
+  return res;
+}
+
 async function fetchLatestRelease(repo) {
-  const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
-    headers: githubHeaders(),
-  });
+  const res = await fetchGitHubJson(`https://api.github.com/repos/${repo}/releases/latest`);
   if (res.ok) {
     const data = await res.json();
     if (Array.isArray(data?.assets) && data.assets.length > 0) {
@@ -66,9 +82,7 @@ async function fetchLatestRelease(repo) {
   }
 
   // Fallback to newest non-draft release in /releases?per_page=5
-  const listRes = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=5`, {
-    headers: githubHeaders(),
-  });
+  const listRes = await fetchGitHubJson(`https://api.github.com/repos/${repo}/releases?per_page=5`);
   if (listRes.ok) {
     const list = await listRes.json();
     const valid = Array.isArray(list)
@@ -83,9 +97,10 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
 
   try {
-    let found = await fetchLatestRelease(PRIMARY_REPO);
-    if (!found && FALLBACK_REPO && FALLBACK_REPO !== PRIMARY_REPO) {
-      found = await fetchLatestRelease(FALLBACK_REPO);
+    let found = null;
+    for (const repo of CANDIDATE_REPOS) {
+      found = await fetchLatestRelease(repo);
+      if (found) break;
     }
 
     if (!found) {
