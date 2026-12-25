@@ -1,5 +1,5 @@
-const PRIMARY_REPO = process.env.GITHUB_REPO || 'penelopei/PHI-LAB';
-const FALLBACK_REPO = process.env.FALLBACK_GITHUB_REPO || 'Sm-bello/PHI-LAB';
+const PRIMARY_REPO = process.env.GITHUB_REPO || 'Sm-bello/PHI-LAB';
+const FALLBACK_REPO = process.env.FALLBACK_GITHUB_REPO || 'penelopei/PHI-LAB';
 
 function githubHeaders(accept = 'application/vnd.github+json') {
   const headers = {
