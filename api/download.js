@@ -125,7 +125,8 @@ export default async function handler(req, res) {
       assets[osParam] ||
       (osParam === 'windows' ? assets.windows_msi : null) ||
       (osParam === 'linux' ? assets.linux_deb : null) ||
-      assets.windows;
+      (osParam === 'linux_rpm' ? assets.linux_rpm : null) ||
+      (osParam === 'windows' ? assets.windows : null);
 
     if (!chosen) {
       return res.status(404).json({ ok: false, error: `No asset found for platform: ${osParam}` });

@@ -206,6 +206,7 @@
                         <i class="fas fa-download"></i> Download AppImage
                     </a>
                     <a href="/api/download?os=linux_deb" id="deb-linux" class="secondary-dl-link">Download Debian/Ubuntu (.deb)</a>
+                    <a href="/api/download?os=linux_rpm" id="rpm-linux" class="secondary-dl-link" style="display:block; margin-top:0.35rem;">Download Fedora/RHEL (.rpm)</a>
                 </div>
             </div>
 
@@ -214,14 +215,14 @@
                 <div>
                     <div class="platform-icon"><i class="fab fa-apple"></i></div>
                     <h3>macOS</h3>
-                    <span class="version-tag" id="tag-mac">Universal DMG (v0.3.3)</span>
+                    <span class="version-tag" id="tag-mac">Apple Silicon DMG (v0.3.3)</span>
                     <p>Optimized for macOS Sonoma and Sequoia with Metal hardware acceleration and smooth display scaling.</p>
                 </div>
                 <div>
                     <a href="/api/download?os=mac" id="btn-mac" class="download-btn">
                         <i class="fas fa-download"></i> Download for macOS (.dmg)
                     </a>
-                    <span class="secondary-dl-link" id="mac-note" style="text-decoration:none;">Apple Silicon &amp; Intel</span>
+                    <span class="secondary-dl-link" id="mac-note" style="text-decoration:none;">Apple Silicon (M1 / M2 / M3 / M4)</span>
                 </div>
             </div>
         </div>
@@ -341,17 +342,26 @@
                         if (linTag) {
                             linTag.textContent = assets.linux
                                 ? `AppImage (${tag} • ${toMB(assets.linux.size)})`
-                                : `AppImage (${tag} • Building in CI)`;
+                                : `AppImage (${tag} • Syncing Mirror)`;
                         }
                         const debLin = document.getElementById('deb-linux');
                         if (debLin && assets.linux_deb) {
                             debLin.textContent = `Download Debian/Ubuntu (.deb • ${toMB(assets.linux_deb.size)})`;
                         }
+                        const rpmLin = document.getElementById('rpm-linux');
+                        if (rpmLin) {
+                            if (assets.linux_rpm) {
+                                rpmLin.style.display = 'block';
+                                rpmLin.textContent = `Download Fedora/RHEL (.rpm • ${toMB(assets.linux_rpm.size)})`;
+                            } else {
+                                rpmLin.style.display = 'none';
+                            }
+                        }
                         const macTag = document.getElementById('tag-mac');
                         if (macTag) {
                             macTag.textContent = assets.mac
-                                ? `Universal DMG (${tag} • ${toMB(assets.mac.size)})`
-                                : `Universal DMG (${tag} • Building in CI)`;
+                                ? `${assets.mac.name.toLowerCase().includes('aarch64') ? 'Apple Silicon' : 'Universal'} DMG (${tag} • ${toMB(assets.mac.size)})`
+                                : `Apple Silicon DMG (${tag} • Syncing Mirror)`;
                         }
                     }
                 })
